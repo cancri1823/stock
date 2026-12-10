@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>全球原物料戰情室 &amp; 四維聯動選股整合平台</title>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <style>
+        :root {
+            --nav-bg: #0f172a;
+            --nav-border: #1e293b;
+            --nav-text: #94a3b8;
+            --nav-text-hover: #f8fafc;
+            --nav-active-bg: #1e293b;
+            --nav-active-accent: #38bdf8;
+            --guide-bg: #f8fafc;
+            --guide-card: #ffffff;
+            --guide-text: #1e293b;
+            --guide-muted: #64748b;
+            --guide-border: #e2e8f0;
+            --guide-accent: #0284c7;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        html, body {
+            height: 100%;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+            background-color: var(--nav-bg);
+            overflow: hidden;
+        }
+        .top-nav {
+            height: 56px;
+            background-color: var(--nav-bg);
+            border-bottom: 1px solid var(--nav-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 1rem;
+            gap: 0.75rem;
+            overflow-x: auto;
+            white-space: nowrap;
+            -webkit-overflow-scrolling: touch;
+        }
+        .brand {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #f8fafc;
+            letter-spacing: 0.03em;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-shrink: 0;
+        }
+        .brand-badge {
+            font-size: 0.7rem;
+            background: rgba(56, 189, 248, 0.15);
+            color: var(--nav-active-accent);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            padding: 0.15rem 0.45rem;
+            border-radius: 999px;
+            font-weight: 600;
+        }
+        .tab-group {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            height: 100%;
+        }
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--nav-text);
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 500;
+            padding: 0.5rem 0.95rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            position: relative;
+        }
+        .tab-btn:hover {
+            color: var(--nav-text-hover);
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        .tab-btn.active {
+            color: #ffffff;
+            background-color: var(--nav-active-bg);
+            box-shadow: inset 0 -2px 0 var(--nav-active-accent);
+            font-weight: 600;
+        }
+        .tab-panel {
+            width: 100%;
+            height: calc(100vh - 56px);
+            display: none;
+        }
+        .tab-panel.active {
+            display: block;
+        }
+        #panel-guide {
+            background-color: var(--guide-bg);
+            overflow-y: auto;
+            padding: 1.5rem 1rem;
+        }
+        .app-frame {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+            background: #0b1120;
+        }
+        #panel-screener .app-frame {
+            background: #eef1f4;
+        }
+        .guide-container {
+            max-width: 960px;
+            margin: 0 auto;
+            background-color: var(--guide-bg);
+            color: var(--guide-text);
+            line-height: 1.7;
+        }
+        .guide-hero {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #f8fafc;
+            padding: 2rem;
+            border-radius: 14px;
+            margin-bottom: 1.75rem;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.15);
+        }
+        .guide-hero h1 {
+            font-size: 1.65rem;
+            margin-bottom: 0.5rem;
+            color: #38bdf8;
+        }
+        .guide-hero p {
+            color: #cbd5e1;
+            font-size: 0.95rem;
+        }
+        .guide-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+        .guide-card {
+            background: var(--guide-card);
+            border: 1px solid var(--guide-border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.25rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        }
+        .guide-card h2 {
+            font-size: 1.2rem;
+            color: #0f172a;
+            margin-bottom: 0.85rem;
+            padding-bottom: 0.6rem;
+            border-bottom: 2px solid var(--guide-border);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .guide-card h3 {
+            font-size: 1rem;
+            color: var(--guide-accent);
+            margin: 1rem 0 0.4rem;
+        }
+        .guide-card ul, .guide-card ol {
+            padding-left: 1.35rem;
+            color: #334155;
+            font-size: 0.93rem;
+        }
+        .guide-card li {
+            margin-bottom: 0.45rem;
+        }
+        .guide-card p {
+            color: #334155;
+            font-size: 0.93rem;
+            margin-bottom: 0.6rem;
+        }
+        .badge-pill {
+            display: inline-block;
+            padding: 0.15rem 0.55rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            background: #e0f2fe;
+            color: #0369a1;
+            margin-right: 0.35rem;
+        }
+        .security-box {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-left: 4px solid #16a34a;
+            padding: 1.25rem 1.5rem;
+            border-radius: 10px;
+        }
+        .security-box h2 {
+            color: #166534;
+            border-bottom-color: #bbf7d0;
+        }
+        code {
+            background: #f1f5f9;
+            color: #0f172a;
+            padding: 0.12rem 0.38rem;
+            border-radius: 4px;
+            font-family: Consolas, Monaco, monospace;
+            font-size: 0.85em;
+        }
+        @media (max-width: 640px) {
+            .brand-text { display: none; }
+            .tab-btn { padding: 0.45rem 0.7rem; font-size: 0.82rem; }
+            .guide-hero { padding: 1.4rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="top-nav" role="navigation" aria-label="主功能分頁">
+        <div class="brand">
+            <span>📊</span>
+            <span class="brand-text">投資戰情與選股整合平台</span>
+            <span class="brand-badge">雙系統隔離版</span>
+        </div>
+        <div class="tab-group" role="tablist">
+            <button class="tab-btn active" role="tab" aria-selected="true" data-target="panel-guide">
+                📖 網頁說明
+            </button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-target="panel-war-room">
+                1. 🌐 全球原物料與匯率戰情室
+            </button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-target="panel-screener">
+                2. 📈 選股 · 四維聯動
+            </button>
+        </div>
+    </nav>
+
+    <section id="panel-guide" class="tab-panel active" role="tabpanel">
+        <div class="guide-container">
+            <div class="guide-hero">
+                <h1 id="guide-title">📖 整合平台使用說明</h1>
+                <p>本網頁將「全球原物料與匯率戰情室」與「選股 · 四維聯動」整合於單一介面，並透過獨立的 <code>&lt;iframe srcdoc&gt;</code> 沙盒隔離技術，確保兩套系統的深淺色主題、JavaScript 變數、IndexedDB、localStorage 與 API 呼叫完全互不干擾。</p>
+            </div>
+
+            <div class="guide-card">
+                <h2>🧭 1. 系統總覽：雙系統的定位與互補關係</h2>
+                <div class="guide-grid" style="margin-bottom: 0;">
+                    <div>
+                        <h3>🌐 全球原物料與匯率戰情室（由上而下：總經環境）</h3>
+                        <p>專注於追蹤<strong>市場風險情緒（VIX）</strong>、<strong>能源與原物料（WTI/Brent 原油、金、銀、銅、鐵礦砂）</strong>以及<strong>主要匯率（USD/JPY/CNY/EUR 對台幣）</strong>。</p>
+                        <p>協助您在每天盤前或盤後掌握全球資金流向、通膨與原物料成本變化，並記錄當日戰略觀察筆記。</p>
+                    </div>
+                    <div>
+                        <h3>📈 選股 · 四維聯動（由下而上：個股基本面與買賣點）</h3>
+                        <p>串接 <strong>FinMind 台股資料庫</strong>，從<strong>基本面（40分）</strong>、<strong>估值（20分）</strong>、<strong>籌碼面（20分）</strong>與<strong>技術面（20分）</strong>四個維度對台股個股進行機械式評分。</p>
+                        <p><strong>互補運用</strong>：先透過「戰情室」確認大環境（如 VIX 是否飆高、匯率與原物料趨勢），再到「四維聯動」篩選體質優良且處於合理買點的個股。</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="guide-card">
+                <h2>🌐 2. 「全球原物料與匯率戰情室」操作說明</h2>
+                <ul>
+                    <li><span class="badge-pill">自動合併</span> 已設定 Client ID 且曾授權者，開啟網頁時會嘗試自動連線雲端硬碟並依日期合併 <code>war_room_data.json</code>；若遇瀏覽器阻擋彈窗或尚未授權，點擊 <strong>「☁️ 連結 Google 雲端硬碟」</strong> 即可立即同步。</li>
+                    <li><span class="badge-pill">每日匯入</span> 點擊 <strong>「📤 匯入 war_room_data.json」</strong>（或把檔案拖曳到戰情室畫面）即可依日期合併進目前資料；同日期以匯入檔為準，可一次選多個檔案。</li>
+                    <li><span class="badge-pill">本地快取</span> 系統內建 <strong>IndexedDB</strong> 資料庫，所有新增或修改的每日紀錄都會即時儲存在您的瀏覽器中。</li>
+                    <li><span class="badge-pill">新增與編輯</span> 點擊 <strong>「➕ 新增 / 編輯當日數據」</strong> 可填寫或更新當日各項報價、漲跌幅與看盤筆記；點擊下方歷史表格任一列可快速切換上方看板顯示的日期。</li>
+                    <li><span class="badge-pill">資料匯出</span> 點擊 <strong>「📥 匯出 CSV」</strong> 可將所有歷史紀錄匯出為 UTF-8 CSV 檔案。</li>
+                </ul>
+            </div>
+
+            <div class="guide-card">
+                <h2>📈 3. 「選股 · 四維聯動」操作說明</h2>
+                <ol>
+                    <li><span class="badge-pill">FinMind Token</span> 建議至 FinMind 官網註冊並複製 API Token 貼入上方欄位（有 Token 每小時可呼叫 600 次，未登入則為 300 次）。</li>
+                    <li><span class="badge-pill">加入股票</span> 在輸入框輸入 4 碼台股代號或名稱（如 <code>2330</code> 或 <code>台積電</code>）並按「加入」，清單會自動保存於瀏覽器。</li>
+                    <li><span class="badge-pill">四維評分</span> 設定「基本面可未通過項數」（預設 0 最嚴格，可放寬至 1~2 項，或勾選「不淘汰，全部評分」），點擊 <strong>「開始篩選」</strong>。</li>
+                    <li><span class="badge-pill">快照與比對</span> 每次篩選完成會自動儲存當日快照，可切換至內部的 <strong>「比對」</strong> 頁籤比較變化。</li>
+                    <li><span class="badge-pill">JSON 備份</span> 點擊 <strong>「匯出 JSON」</strong> 可備份當次完整分析結果。</li>
+                </ol>
+            </div>
+
+            <div class="guide-card security-box">
+                <h2>🔒 4. 資料儲存與隱私安全說明</h2>
+                <ul>
+                    <li><strong>純瀏覽器端運算，無後端伺服器：</strong>所有計算、篩選與圖表渲染皆在您的本機瀏覽器內完成。</li>
+                    <li><strong>憑證與資料不外流：</strong>您的 FinMind Token、Google OAuth Client ID、自選股清單與歷史快照僅儲存在您本機的 <code>localStorage</code> 與 <code>IndexedDB</code> 中。</li>
+                    <li><strong>投資風險提示：</strong>四維聯動分數僅供研究與篩選參考，不構成任何投資建議。</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section id="panel-war-room" class="tab-panel" role="tabpanel">
+        <iframe id="frame-war-room" class="app-frame" title="全球原物料與匯率戰情室"></iframe>
+    </section>
+
+    <section id="panel-screener" class="tab-panel" role="tabpanel">
+        <iframe id="frame-screener" class="app-frame" title="選股 · 四維聯動"></iframe>
+    </section>
+
+    <script type="text/plain" id="tpl-war-room">
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>全球原物料與匯率戰情室數位看板 (Google Drive 雲端版)</title>
+    <style>
+        :root {
+            --bg-dark: #0b1120;
+            --bg-card: #131c31;
+            --bg-hover: #1e293b;
+            --border: #283548;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+            --up-color: #ef4444;
+            --down-color: #22c55e;
+            --flat-color: #94a3b8;
+            --gdrive: #34a853;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            line-height: 1.5;
+            padding: 1.5rem;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            padding-bottom: 1.25rem;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 1.5rem;
+        }
+        .title-group h1 {
+            font-size: 1.5rem;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .title-group p { font-size: 0.875rem; color: var(--text-muted); }
+        .controls { display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: center; }
+        select, button, input, textarea {
+            font-family: inherit;
+            font-size: 0.9rem;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background-color: var(--bg-card);
+            color: var(--text-main);
+            padding: 0.5rem 0.85rem;
+            outline: none;
+        }
+        select:focus, input:focus, textarea:focus { border-color: var(--accent); }
+        button {
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        button:hover { background-color: var(--bg-hover); }
+        .btn-primary {
+            background-color: var(--accent);
+            color: #0b1120;
+            border-color: var(--accent);
+            font-weight: 600;
+        }
+        .btn-primary:hover { background-color: #7dd3fc; }
+        .btn-gdrive {
+            background-color: rgba(52, 168, 83, 0.15);
+            color: #4ade80;
+            border-color: rgba(52, 168, 83, 0.5);
+        }
+        .btn-gdrive:hover { background-color: rgba(52, 168, 83, 0.28); }
+        .btn-danger { color: #fca5a5; border-color: #7f1d1d; }
+        .btn-danger:hover { background-color: #7f1d1d; color: #fff; }
+        .status-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+            background-color: rgba(19, 28, 49, 0.8);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.6rem 1rem;
+            margin-bottom: 1.25rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+        .status-indicator { display: inline-flex; align-items: center; gap: 0.5rem; }
+        .dot { width: 8px; height: 8px; border-radius: 50%; background-color: #64748b; }
+        .dot.connected { background-color: #4ade80; box-shadow: 0 0 8px #4ade80; }
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1.25rem;
+        }
+        .card-header {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--accent);
+            padding-bottom: 0.75rem;
+            margin-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.6rem 0;
+            border-bottom: 1px dashed rgba(255,255,255,0.06);
+        }
+        .metric-row:last-child { border-bottom: none; }
+        .metric-name { font-size: 0.92rem; color: #e2e8f0; }
+        .metric-sub { font-size: 0.75rem; color: var(--text-muted); display: block; }
+        .metric-values { text-align: right; }
+        .metric-price {
+            font-family: "Consolas", "Fira Code", monospace;
+            font-size: 1rem;
+            font-weight: 600;
+            display: block;
+        }
+        .metric-change { font-family: "Consolas", "Fira Code", monospace; font-size: 0.82rem; font-weight: 600; }
+        .up { color: var(--up-color); }
+        .down { color: var(--down-color); }
+        .flat { color: var(--flat-color); }
+        .notes-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+        .notes-content { font-size: 0.92rem; color: #cbd5e1; white-space: pre-wrap; }
+        .history-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1.25rem;
+            overflow-x: auto;
+        }
+        table { width: 100%; border-collapse: collapse; font-size: 0.88rem; text-align: right; }
+        th, td { padding: 0.7rem 0.6rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
+        th { color: var(--text-muted); font-weight: 600; background-color: rgba(15, 23, 42, 0.5); }
+        th:first-child, td:first-child { text-align: left; }
+        tr:hover td { background-color: var(--bg-hover); cursor: pointer; }
+        tr.active-row td { background-color: rgba(56, 189, 248, 0.12); }
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.75);
+            z-index: 50;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+        .modal-backdrop.open { display: flex; }
+        .modal {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            width: 100%;
+            max-width: 720px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 1.5rem;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.25rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 0.85rem;
+            margin-bottom: 1rem;
+        }
+        .form-group label { display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.25rem; }
+        .form-group input, .form-group textarea { width: 100%; }
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+            margin-top: 1.25rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+        .help-box {
+            background-color: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            font-size: 0.85rem;
+            color: #cbd5e1;
+            margin-bottom: 1rem;
+        }
+        .help-box ol { padding-left: 1.25rem; margin-top: 0.5rem; }
+        .help-box li { margin-bottom: 0.35rem; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <div class="title-group">
+            <h1>🌐 全球原物料與匯率戰情室看板</h1>
+            <p>Google 雲端硬碟同步 (<code style="color:#38bdf8">war_room_data.json</code>) • 本地 IndexedDB 快取</p>
+        </div>
+        <div class="controls">
+            <select id="dateSelect" onchange="selectDate(this.value)"></select>
+            <button onclick="toggleSort()" id="sortBtn">📅 排序：新 → 舊</button>
+            <button class="btn-primary" onclick="fetchLatestMarketData()" id="fetchBtn">🔄 擷取最新報價</button>
+            <button class="btn-gdrive" onclick="handleDriveAuth()" id="driveBtn">☁️ 連結 Google 雲端硬碟</button>
+            <button onclick="openConfigModal()" title="設定 Google OAuth Client ID">⚙️ 雲端設定</button>
+            <button class="btn-primary" onclick="openModal()">➕ 新增 / 編輯當日數據</button>
+            <button onclick="exportCSV()">📥 匯出 CSV</button>
+            <button class="btn-primary" onclick="pickAndImport()" title="選擇每日的 war_room_data.json，依日期合併進目前資料">📤 匯入 war_room_data.json</button>
+            <button onclick="reimportLast()" id="reimportBtn" style="display:none" title="重新讀取上次選過的檔案">🔁 重新讀取上次檔案</button>
+            <input type="file" id="importFile" accept=".json,application/json" multiple hidden onchange="importFiles([...this.files]); this.value=''">
+        </div>
+    </header>
+
+    <div class="status-bar">
+        <div class="status-indicator">
+            <span class="dot" id="driveDot"></span>
+            <span id="driveStatusText">尚未連結 Google 雲端硬碟（目前僅使用本機快取）</span>
+        </div>
+        <div id="lastSyncText"></div>
+        <div id="importStatusText" style="width:100%;font-size:0.82rem;color:var(--text-muted);"></div>
+    </div>
+
+    <div class="dashboard-grid" id="dashboardGrid"></div>
+
+    <div class="notes-card">
+        <div class="card-header">
+            <span>🔔 當日看盤與戰略重點訊息</span>
+            <span id="currentDateBadge" style="font-size: 0.85rem; color: var(--text-muted);"></span>
+        </div>
+        <div class="notes-content" id="notesContent"></div>
+    </div>
+
+    <div class="history-card">
+        <div class="card-header">
+            <span>📊 歷史行情總覽（點擊列可切換上方看板）</span>
+            <button class="btn-danger" style="font-size: 0.78rem; padding: 0.25rem 0.6rem;" onclick="deleteCurrentDate()">🗑️ 刪除此日紀錄</button>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>日期</th>
+                    <th>VIX</th>
+                    <th>WTI 原油</th>
+                    <th>Brent 原油</th>
+                    <th>現貨黃金</th>
+                    <th>現貨白銀</th>
+                    <th>銅 (USD/t)</th>
+                    <th>美元/台幣</th>
+                    <th>日圓/台幣</th>
+                </tr>
+            </thead>
+            <tbody id="historyBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="dataModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>新增 / 編輯每日戰情數據</h3>
+            <button onclick="closeModal()">✕</button>
+        </div>
+        <form id="dataForm" onsubmit="saveRecord(event)">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>日期 (YYYY-MM-DD)</label>
+                    <input type="date" id="f_date" required>
+                </div>
+                <div class="form-group">
+                    <label>VIX 恐慌指數 / 漲跌幅%</label>
+                    <div style="display:flex; gap:4px;">
+                        <input type="number" step="0.01" id="f_vix" required>
+                        <input type="number" step="0.01" id="f_vix_chg" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>WTI 原油 ($) / 漲跌幅%</label>
+                    <div style="display:flex; gap:4px;">
+                        <input type="number" step="0.01" id="f_wti" required>
+                        <input type="number" step="0.01" id="f_wti_chg" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Brent 原油 ($) / 漲跌幅%</label>
+                    <div style="display:flex; gap:4px;">
+                        <input type="number" step="0.01" id="f_brent" required>
+                        <input type="number" step="0.01" id="f_brent_chg" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>現貨黃金 ($/oz) / 漲跌幅%</label>
+                    <div style="display:flex; gap:4px;">
+                        <input type="number" step="0.01" id="f_gold" required>
+                        <input type="number" step="0.01" id="f_gold_chg" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>現貨白銀 ($/oz) / 漲跌幅%</label>
+                    <div style="display:flex; gap:4px;">
+                        <input type="number" step="0.01" id="f_silver" required>
+                        <input type="number" step="0.01" id="f_silver_chg" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>銅價 ($/ton) / 漲跌幅%</label>
+                    <div style="display:flex; gap:4px;">
+                        <input type="number" step="0.01" id="f_copper" required>
+                        <input type="number" step="0.01" id="f_copper_chg" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>鐵礦砂 (報價) / 漲跌幅%</label>
+                    <div style="display:flex; gap:4px;">
+                        <input type="text" id="f_iron" required>
+                        <input type="number" step="0.01" id="f_iron_chg" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>美元/台幣 (USD/TWD) / 漲跌幅%</label>
+                    <div style="display:flex; gap:4px;">
+                        <input type="number" step="0.0001" id="f_usd" required>
+                        <input type="number" step="0.01" id="f_usd_chg" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>日圓/台幣 (JPY/TWD) / 漲跌幅%</label>
+                    <div style="display:flex; gap:4px;">
+                        <input type="number" step="0.0001" id="f_jpy" required>
+                        <input type="number" step="0.01" id="f_jpy_chg" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>人民幣/台幣 (CNY/TWD) / 漲跌幅%</label>
+                    <div style="display:flex; gap:4px;">
+                        <input type="number" step="0.0001" id="f_cny" required>
+                        <input type="number" step="0.01" id="f_cny_chg" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>歐元/台幣 (EUR/TWD) / 漲跌幅%</label>
+                    <div style="display:flex; gap:4px;">
+                        <input type="number" step="0.0001" id="f_eur" required>
+                        <input type="number" step="0.01" id="f_eur_chg" required>
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>當日看盤重點筆記</label>
+                <textarea id="f_notes" rows="4"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" onclick="closeModal()">取消</button>
+                <button type="submit" class="btn-primary">💾 儲存並同步至雲端硬碟</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="configModal">
+    <div class="modal" style="max-width: 560px;">
+        <div class="modal-header">
+            <h3>⚙️ Google 雲端硬碟連線設定</h3>
+            <button onclick="closeConfigModal()">✕</button>
+        </div>
+        <div class="help-box">
+            <strong>如何取得 Google OAuth Client ID：</strong>
+            <ol>
+                <li>前往 <strong>Google Cloud Console</strong>，選擇或建立專案並啟用 <strong>Google Drive API</strong>。</li>
+                <li>至「憑證」建立 <strong>OAuth 2.0 用戶端 ID</strong>（類型選「網頁應用程式」）。</li>
+                <li>在「已授權的 JavaScript 來源」加入本網頁的網址。</li>
+                <li>將產生的 Client ID 貼入下方欄位即可，資料會以 <code>war_room_data.json</code> 同步。</li>
+            </ol>
+        </div>
+        <div class="form-group">
+            <label>Google OAuth Client ID</label>
+            <input type="text" id="clientIdInput" placeholder="例如：123456789-abcdefg.apps.googleusercontent.com">
+        </div>
+        <div class="modal-footer">
+            <button type="button" onclick="closeConfigModal()">取消</button>
+            <button type="button" class="btn-primary" onclick="saveClientId()">儲存設定</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const DB_NAME = "WarRoomDashboardDB";
+    const STORE_NAME = "daily_quotes";
+    const DRIVE_FILE_NAME = "war_room_data.json";
+
+    let db;
+    let allRecords = [];
+    let currentSelectedDate = null;
+    let sortDesc = true;
+    let accessToken = null;
+    let driveFileId = null;
+
+    const DEFAULT_RECORDS = [
+        {
+            date: "2026-11-24",
+            vix: 27.76, vix_chg: -22.65,
+            wti: 83.07, wti_chg: 0.23,
+            brent: 92.05, brent_chg: -0.82,
+            gold: 3652.00, gold_chg: 2.17,
+            silver: 42.39, silver_chg: 3.37,
+            copper: 12160.00, copper_chg: -2.92,
+            iron: "654.00 CNY", iron_chg: 0.23,
+            usd: 32.8266, usd_chg: 0.68,
+            jpy: 0.2061, jpy_chg: -0.64,
+            cny: 4.9130, cny_chg: -0.46,
+            eur: 35.7529, eur_chg: -1.19,
+            notes: "1. VIX 回落至 27.76 與銅價止跌反彈，科技與半導體籌碼（汎銓 6830、旺矽 6223、勝一 1773）迎來喘息窗口。\n2. WTI ($83.07) 與 Brent ($92.05) 維持低位，有利航運（新興 2605、陽明 2609）毛利，留意 11/29 OPEC+ 會議。\n3. 日圓對台幣 0.2061 甜蜜區間，適合評估「舊高雄車站」模型日本耗材採購。"
+        }
+    ];
+
+    function initDB() {
+        const request = indexedDB.open(DB_NAME, 1);
+        request.onupgradeneeded = (e) => {
+            db = e.target.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+                db.createObjectStore(STORE_NAME, { keyPath: "date" });
+            }
+        };
+        request.onsuccess = (e) => {
+            db = e.target.result;
+            loadLocalRecords(() => {
+                const savedClientId = localStorage.getItem("gdrive_client_id");
+                if (savedClientId) {
+                    window.parent.postMessage({
+                        type: "WAR_ROOM_AUTO_SYNC_REQUEST",
+                        clientId: savedClientId
+                    }, "*");
+                }
+            });
+        };
+    }
+
+    function loadLocalRecords(afterLoad) {
+        const tx = db.transaction(STORE_NAME, "readonly");
+        const req = tx.objectStore(STORE_NAME).getAll();
+        req.onsuccess = () => {
+            allRecords = req.result || [];
+            if (allRecords.length === 0) {
+                saveAllToLocal(DEFAULT_RECORDS, () => {
+                    loadLocalRecords(afterLoad);
+                });
+                return;
+            }
+            renderAll();
+            if (afterLoad) afterLoad();
+        };
+    }
+
+    function saveAllToLocal(records, callback) {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        const store = tx.objectStore(STORE_NAME);
+        store.clear();
+        records.forEach(r => store.put(r));
+        tx.oncomplete = () => {
+            if (callback) callback();
+        };
+    }
+
+    function openConfigModal() {
+        document.getElementById("clientIdInput").value = localStorage.getItem("gdrive_client_id") || "";
+        document.getElementById("configModal").classList.add("open");
+    }
+
+    function closeConfigModal() {
+        document.getElementById("configModal").classList.remove("open");
+    }
+
+    function saveClientId() {
+        const val = document.getElementById("clientIdInput").value.trim();
+        if (!val) return alert("請輸入有效的 Client ID");
+        localStorage.setItem("gdrive_client_id", val);
+        closeConfigModal();
+        alert("Client ID 已儲存！現在可以點擊「連結 Google 雲端硬碟」。");
+    }
+
+    function handleDriveAuth() {
+        const clientId = localStorage.getItem("gdrive_client_id");
+        if (!clientId) {
+            openConfigModal();
+            return;
+        }
+        window.parent.postMessage({
+            type: "WAR_ROOM_AUTH_REQUEST",
+            clientId: clientId,
+            hasToken: !!accessToken
+        }, "*");
+    }
+
+    window.addEventListener("message", async (e) => {
+        if (!e.data || !e.data.type) return;
+        if (e.data.type === "WAR_ROOM_AUTH_SUCCESS") {
+            accessToken = e.data.accessToken;
+            updateDriveStatus(true, "已連結 Google 雲端硬碟，正在合併資料...");
+            await syncFromDrive();
+        } else if (e.data.type === "WAR_ROOM_AUTH_ERROR") {
+            if (!e.data.silent) {
+                alert(e.data.message || "Google 授權失敗");
+            }
+        }
+    });
+
+    function updateDriveStatus(connected, text) {
+        const dot = document.getElementById("driveDot");
+        const statusText = document.getElementById("driveStatusText");
+        const btn = document.getElementById("driveBtn");
+        if (connected) {
+            dot.classList.add("connected");
+            btn.innerText = "🔄 立即同步雲端";
+        } else {
+            dot.classList.remove("connected");
+            btn.innerText = "☁️ 連結 Google 雲端硬碟";
+        }
+        statusText.innerText = text;
+    }
+
+    async function syncFromDrive() {
+        if (!accessToken) return;
+        try {
+            const q = encodeURIComponent(`name='${DRIVE_FILE_NAME}' and trashed=false`);
+            const searchRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)&orderBy=modifiedTime%20desc`, {
+                headers: { Authorization: `Bearer ${accessToken}` }
+            });
+            const searchData = await searchRes.json();
+
+            if (searchData.files && searchData.files.length > 0) {
+                driveFileId = searchData.files[0].id;
+                const fileRes = await fetch(`https://www.googleapis.com/drive/v3/files/${driveFileId}?alt=media`, {
+                    headers: { Authorization: `Bearer ${accessToken}` }
+                });
+                const cloudRecords = await fileRes.json();
+                if (Array.isArray(cloudRecords) && cloudRecords.length > 0) {
+                    const map = new Map();
+                    allRecords.forEach(r => map.set(r.date, r));
+                    cloudRecords.forEach(r => {
+                        if (r && r.date) {
+                            const prev = map.get(r.date);
+                            map.set(r.date, prev ? { ...prev, ...r } : r);
+                        }
+                    });
+                    allRecords = Array.from(map.values());
+                    currentSelectedDate = allRecords.reduce((m, r) => r.date > m ? r.date : m, "");
+                    saveAllToLocal(allRecords, () => renderAll());
+                }
+                updateDriveStatus(true, `已連結並合併 Google 雲端硬碟 (${DRIVE_FILE_NAME})`);
+            } else {
+                await uploadToDrive();
+            }
+            document.getElementById("lastSyncText").innerText = `最後同步：${new Date().toLocaleTimeString()}`;
+        } catch (err) {
+            console.error(err);
+            updateDriveStatus(false, "雲端同步失敗，請檢查網路或重新授權");
+        }
+    }
+
+    async function uploadToDrive() {
+        if (!accessToken) return;
+        try {
+            const sortedForSave = [...allRecords].sort((a, b) => a.date.localeCompare(b.date));
+            const metadata = { name: DRIVE_FILE_NAME, mimeType: "application/json" };
+            const fileContent = JSON.stringify(sortedForSave, null, 2);
+
+            if (driveFileId) {
+                await fetch(`https://www.googleapis.com/upload/drive/v3/files/${driveFileId}?uploadType=media`, {
+                    method: "PATCH",
+                    headers: {
+                        Authorization: `Bearer ${accessToken}`,
+                        "Content-Type": "application/json"
+                    },
+                    body: fileContent
+                });
+            } else {
+                const form = new FormData();
+                form.append("metadata", new Blob([JSON.stringify(metadata)], { type: "application/json" }));
+                form.append("file", new Blob([fileContent], { type: "application/json" }));
+                const res = await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart", {
+                    method: "POST",
+                    headers: { Authorization: `Bearer ${accessToken}` },
+                    body: form
+                });
+                const data = await res.json();
+                driveFileId = data.id;
+            }
+            updateDriveStatus(true, `已連結並同步至 Google 雲端硬碟 (${DRIVE_FILE_NAME})`);
+            document.getElementById("lastSyncText").innerText = `最後同步：${new Date().toLocaleTimeString()}`;
+        } catch (err) {
+            console.error(err);
+            alert("上傳至 Google 雲端硬碟失敗，資料已暫存於本機。");
+        }
+    }
+
+    function formatChange(val) {
+        const num = parseFloat(val);
+        if (num > 0) return `<span class="metric-change up">+${num.toFixed(2)}% ▲</span>`;
+        if (num < 0) return `<span class="metric-change down">${num.toFixed(2)}% ▼</span>`;
+        return `<span class="metric-change flat">0.00% ─</span>`;
+    }
+
+    function renderAll() {
+        updateImportStatus();
+        if (!allRecords.length) return;
+        allRecords.sort((a, b) => sortDesc ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date));
+        if (!currentSelectedDate || !allRecords.find(r => r.date === currentSelectedDate)) {
+            currentSelectedDate = allRecords[0].date;
+        }
+
+        const select = document.getElementById("dateSelect");
+        select.innerHTML = allRecords.map(r => `<option value="${r.date}" ${r.date === currentSelectedDate ? 'selected' : ''}>${r.date}</option>`).join("");
+
+        const rec = allRecords.find(r => r.date === currentSelectedDate);
+        document.getElementById("currentDateBadge").innerText = `資料基準日：${rec.date}`;
+        document.getElementById("notesContent").innerText = rec.notes || "無當日備註。";
+
+        document.getElementById("dashboardGrid").innerHTML = `
+            <div class="card">
+                <div class="card-header"><span>⚡ 1. 能源與風險指標</span></div>
+                <div class="metric-row">
+                    <div><span class="metric-name">VIX 恐慌指數</span><span class="metric-sub">市場波動度指標</span></div>
+                    <div class="metric-values"><span class="metric-price">${Number(rec.vix).toFixed(2)}</span>${formatChange(rec.vix_chg)}</div>
+                </div>
+                <div class="metric-row">
+                    <div><span class="metric-name">WTI 紐約原油</span><span class="metric-sub">USD / 桶</span></div>
+                    <div class="metric-values"><span class="metric-price">$${Number(rec.wti).toFixed(2)}</span>${formatChange(rec.wti_chg)}</div>
+                </div>
+                <div class="metric-row">
+                    <div><span class="metric-name">Brent 布蘭特原油</span><span class="metric-sub">USD / 桶</span></div>
+                    <div class="metric-values"><span class="metric-price">$${Number(rec.brent).toFixed(2)}</span>${formatChange(rec.brent_chg)}</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><span>🪙 2. 貴金屬與關鍵原物料</span></div>
+                <div class="metric-row">
+                    <div><span class="metric-name">現貨黃金 (Gold)</span><span class="metric-sub">USD / oz</span></div>
+                    <div class="metric-values"><span class="metric-price">$${Number(rec.gold).toLocaleString('en-US', {minimumFractionDigits:2})}</span>${formatChange(rec.gold_chg)}</div>
+                </div>
+                <div class="metric-row">
+                    <div><span class="metric-name">現貨白銀 (Silver)</span><span class="metric-sub">USD / oz</span></div>
+                    <div class="metric-values"><span class="metric-price">$${Number(rec.silver).toFixed(2)}</span>${formatChange(rec.silver_chg)}</div>
+                </div>
+                <div class="metric-row">
+                    <div><span class="metric-name">高階銅 (Copper)</span><span class="metric-sub">USD / ton</span></div>
+                    <div class="metric-values"><span class="metric-price">$${Number(rec.copper).toLocaleString('en-US', {minimumFractionDigits:2})}</span>${formatChange(rec.copper_chg)}</div>
+                </div>
+                <div class="metric-row">
+                    <div><span class="metric-name">鐵礦砂 (Iron Ore)</span><span class="metric-sub">報價基準</span></div>
+                    <div class="metric-values"><span class="metric-price">${rec.iron}</span>${formatChange(rec.iron_chg)}</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><span>💱 3. 主要匯率行情 (對台幣 TWD)</span></div>
+                <div class="metric-row">
+                    <div><span class="metric-name">美元 (USD / TWD)</span><span class="metric-sub">外銷報價與進口成本</span></div>
+                    <div class="metric-values"><span class="metric-price">${Number(rec.usd).toFixed(4)}</span>${formatChange(rec.usd_chg)}</div>
+                </div>
+                <div class="metric-row">
+                    <div><span class="metric-name">日圓 (JPY / TWD)</span><span class="metric-sub">日本模型耗材鎖價</span></div>
+                    <div class="metric-values"><span class="metric-price">${Number(rec.jpy).toFixed(4)}</span>${formatChange(rec.jpy_chg)}</div>
+                </div>
+                <div class="metric-row">
+                    <div><span class="metric-name">人民幣 (CNY / TWD)</span><span class="metric-sub">亞幣連動參考</span></div>
+                    <div class="metric-values"><span class="metric-price">${Number(rec.cny).toFixed(4)}</span>${formatChange(rec.cny_chg)}</div>
+                </div>
+                <div class="metric-row">
+                    <div><span class="metric-name">歐元 (EUR / TWD)</span><span class="metric-sub">歐洲市場基準</span></div>
+                    <div class="metric-values"><span class="metric-price">${Number(rec.eur).toFixed(4)}</span>${formatChange(rec.eur_chg)}</div>
+                </div>
+            </div>
+        `;
+
+        document.getElementById("historyBody").innerHTML = allRecords.map(r => `
+            <tr class="${r.date === currentSelectedDate ? 'active-row' : ''}" onclick="selectDate('${r.date}')">
+                <td><strong>${r.date}</strong></td>
+                <td>${Number(r.vix).toFixed(2)}</td>
+                <td>$${Number(r.wti).toFixed(2)}</td>
+                <td>$${Number(r.brent).toFixed(2)}</td>
+                <td>$${Number(r.gold).toLocaleString('en-US', {minimumFractionDigits:2})}</td>
+                <td>$${Number(r.silver).toFixed(2)}</td>
+                <td>$${Number(r.copper).toLocaleString('en-US', {minimumFractionDigits:0})}</td>
+                <td>${Number(r.usd).toFixed(4)}</td>
+                <td>${Number(r.jpy).toFixed(4)}</td>
+            </tr>
+        `).join("");
+    }
+
+    function selectDate(date) { currentSelectedDate = date; renderAll(); }
+    function toggleSort() {
+        sortDesc = !sortDesc;
+        document.getElementById("sortBtn").innerText = sortDesc ? "📅 排序：新 → 舊" : "📅 排序：舊 → 新";
+        renderAll();
+    }
+
+    function openModal() {
+        const rec = allRecords.find(r => r.date === currentSelectedDate) || allRecords[0];
+        document.getElementById("f_date").value = new Date().toISOString().split('T')[0];
+        if (rec) {
+            ["vix","vix_chg","wti","wti_chg","brent","brent_chg","gold","gold_chg","silver","silver_chg","copper","copper_chg","iron","iron_chg","usd","usd_chg","jpy","jpy_chg","cny","cny_chg","eur","eur_chg","notes"].forEach(k => {
+                const el = document.getElementById("f_" + k);
+                if (el) el.value = rec[k] ?? "";
+            });
+        }
+        document.getElementById("dataModal").classList.add("open");
+    }
+
+    function closeModal() { document.getElementById("dataModal").classList.remove("open"); }
+
+    async function saveRecord(e) {
+        e.preventDefault();
+        const record = {
+            date: document.getElementById("f_date").value,
+            vix: parseFloat(document.getElementById("f_vix").value),
+            vix_chg: parseFloat(document.getElementById("f_vix_chg").value),
+            wti: parseFloat(document.getElementById("f_wti").value),
+            wti_chg: parseFloat(document.getElementById("f_wti_chg").value),
+            brent: parseFloat(document.getElementById("f_brent").value),
+            brent_chg: parseFloat(document.getElementById("f_brent_chg").value),
+            gold: parseFloat(document.getElementById("f_gold").value),
+            gold_chg: parseFloat(document.getElementById("f_gold_chg").value),
+            silver: parseFloat(document.getElementById("f_silver").value),
+            silver_chg: parseFloat(document.getElementById("f_silver_chg").value),
+            copper: parseFloat(document.getElementById("f_copper").value),
+            copper_chg: parseFloat(document.getElementById("f_copper_chg").value),
+            iron: document.getElementById("f_iron").value,
+            iron_chg: parseFloat(document.getElementById("f_iron_chg").value),
+            usd: parseFloat(document.getElementById("f_usd").value),
+            usd_chg: parseFloat(document.getElementById("f_usd_chg").value),
+            jpy: parseFloat(document.getElementById("f_jpy").value),
+            jpy_chg: parseFloat(document.getElementById("f_jpy_chg").value),
+            cny: parseFloat(document.getElementById("f_cny").value),
+            cny_chg: parseFloat(document.getElementById("f_cny_chg").value),
+            eur: parseFloat(document.getElementById("f_eur").value),
+            eur_chg: parseFloat(document.getElementById("f_eur_chg").value),
+            notes: document.getElementById("f_notes").value
+        };
+        const idx = allRecords.findIndex(r => r.date === record.date);
+        if (idx >= 0) allRecords[idx] = record;
+        else allRecords.push(record);
+        currentSelectedDate = record.date;
+        saveAllToLocal(allRecords, async () => {
+            closeModal();
+            renderAll();
+            if (accessToken) await uploadToDrive();
+        });
+    }
+
+    async function deleteCurrentDate() {
+        if (allRecords.length <= 1) return alert("至少需保留一筆紀錄！");
+        if (!confirm(`確定要刪除 ${currentSelectedDate} 的紀錄嗎？`)) return;
+        allRecords = allRecords.filter(r => r.date !== currentSelectedDate);
+        currentSelectedDate = null;
+        saveAllToLocal(allRecords, async () => {
+            renderAll();
+            if (accessToken) await uploadToDrive();
+        });
+    }
+
+    function exportCSV() {
+        const headers = ["Date,VIX,VIX_Chg%,WTI,WTI_Chg%,Brent,Brent_Chg%,Gold,Gold_Chg%,Silver,Silver_Chg%,Copper,Copper_Chg%,IronOre,Iron_Chg%,USD_TWD,USD_Chg%,JPY_TWD,JPY_Chg%,CNY_TWD,CNY_Chg%,EUR_TWD,EUR_Chg%"];
+        const rows = allRecords.map(r => [
+            r.date, r.vix, r.vix_chg, r.wti, r.wti_chg, r.brent, r.brent_chg,
+            r.gold, r.gold_chg, r.silver, r.silver_chg, r.copper, r.copper_chg,
+            `"${r.iron}"`, r.iron_chg, r.usd, r.usd_chg, r.jpy, r.jpy_chg, r.cny, r.cny_chg, r.eur, r.eur_chg
+        ].join(","));
+        const csvContent = "\uFEFF" + headers.concat(rows).join("\n");
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = `war_room_history_${new Date().toISOString().split('T')[0]}.csv`;
+        link.click();
+    }
+
+    async function fetchYahooQuote(symbol) {
+        const targetUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1d&range=2d`;
+        const proxies = [
+            `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`,
+            `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`
+        ];
+        for (const proxyUrl of proxies) {
+            try {
+                const res = await fetch(proxyUrl);
+                if (!res.ok) continue;
+                const data = await res.json();
+                const meta = data?.chart?.result?.[0]?.meta;
+                if (meta && meta.regularMarketPrice != null) {
+                    const price = meta.regularMarketPrice;
+                    const prev = meta.chartPreviousClose || meta.previousClose || price;
+                    const chg = prev ? ((price - prev) / prev) * 100 : 0;
+                    return { price, chg };
+                }
+            } catch (e) {}
+        }
+        return null;
+    }
+
+    async function fetchLatestMarketData() {
+        const btn = document.getElementById("fetchBtn");
+        const statusEl = document.getElementById("driveStatusText");
+        const syncEl = document.getElementById("lastSyncText");
+        btn.disabled = true;
+        btn.innerText = "⏳ 擷取中...";
+        statusEl.innerText = "正在從網路擷取最新匯率與原物料報價...";
+
+        const today = new Date().toISOString().split('T')[0];
+        const baseRec = allRecords.find(r => r.date === today) || allRecords[0] || DEFAULT_RECORDS[0];
+        const newRec = { ...baseRec, date: today };
+        let updatedCount = 0;
+
+        try {
+            const fxRes = await fetch("https://open.er-api.com/v6/latest/TWD");
+            if (fxRes.ok) {
+                const fxData = await fxRes.json();
+                if (fxData && fxData.rates) {
+                    const calcFx = (code, oldVal) => {
+                        if (!fxData.rates[code]) return { val: oldVal, chg: 0 };
+                        const val = 1 / fxData.rates[code];
+                        const chg = oldVal ? ((val - oldVal) / oldVal) * 100 : 0;
+                        return { val, chg };
+                    };
+                    const usd = calcFx("USD", baseRec.usd);
+                    const jpy = calcFx("JPY", baseRec.jpy);
+                    const cny = calcFx("CNY", baseRec.cny);
+                    const eur = calcFx("EUR", baseRec.eur);
+                    newRec.usd = usd.val; newRec.usd_chg = usd.chg;
+                    newRec.jpy = jpy.val; newRec.jpy_chg = jpy.chg;
+                    newRec.cny = cny.val; newRec.cny_chg = cny.chg;
+                    newRec.eur = eur.val; newRec.eur_chg = eur.chg;
+                    updatedCount += 4;
+                }
+            }
+        } catch (e) {}
+
+        const symbols = [
+            { sym: "^VIX", key: "vix", chgKey: "vix_chg", mult: 1 },
+            { sym: "CL=F", key: "wti", chgKey: "wti_chg", mult: 1 },
+            { sym: "BZ=F", key: "brent", chgKey: "brent_chg", mult: 1 },
+            { sym: "GC=F", key: "gold", chgKey: "gold_chg", mult: 1 },
+            { sym: "SI=F", key: "silver", chgKey: "silver_chg", mult: 1 },
+            { sym: "HG=F", key: "copper", chgKey: "copper_chg", mult: 2204.62 }
+        ];
+
+        const quotes = await Promise.all(symbols.map(s => fetchYahooQuote(s.sym)));
+        quotes.forEach((q, idx) => {
+            if (q) {
+                const s = symbols[idx];
+                newRec[s.key] = q.price * s.mult;
+                newRec[s.chgKey] = q.chg;
+                updatedCount++;
+            }
+        });
+
+        if (updatedCount > 0) {
+            const idx = allRecords.findIndex(r => r.date === today);
+            if (idx >= 0) allRecords[idx] = newRec;
+            else allRecords.push(newRec);
+            currentSelectedDate = today;
+            saveAllToLocal(allRecords, async () => {
+                renderAll();
+                if (accessToken) await uploadToDrive();
+            });
+            statusEl.innerText = `已成功擷取 ${updatedCount}/10 項最新報價`;
+            syncEl.innerText = `最後更新：${new Date().toLocaleTimeString()}`;
+        } else {
+            statusEl.innerText = "擷取失敗，請檢查網路連線或稍後再試";
+        }
+
+        btn.disabled = false;
+        btn.innerText = "🔄 擷取最新報價";
+    }
+
+    const PRICE_F = ["vix", "wti", "brent", "gold", "silver", "copper", "usd", "jpy", "cny", "eur"];
+    const IMPORT_KEY = "war_room_last_import";
+    function normDate(v) {
+        const m = String(v ?? "").trim().match(/^(\d{4})[-\/.]?(\d{1,2})[-\/.]?(\d{1,2})/);
+        return m ? `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}` : null;
+    }
+    const numOf = (v) => { const x = parseFloat(String(v ?? "").replace(/,/g, "")); return isFinite(x) ? x : null; };
+    function extractRecords(j) {
+        if (Array.isArray(j)) return j;
+        if (j && typeof j === "object") {
+            for (const k of ["records", "data", "items", "history"]) if (Array.isArray(j[k])) return j[k];
+            if (j.date) return [j];
+            const ent = Object.entries(j).filter(([, v]) => v && typeof v === "object" && !Array.isArray(v));
+            if (ent.length && ent.every(([k]) => normDate(k))) return ent.map(([k, v]) => ({ ...v, date: k }));
+        }
+        throw new Error("無法辨識的 JSON 格式");
+    }
+    function mergeImported(list, base) {
+        const st = { added: 0, updated: 0, skipped: [] };
+        list.forEach((raw, i) => {
+            const date = normDate(raw && raw.date);
+            if (!date) { st.skipped.push(`第 ${i + 1} 筆：日期無效`); return; }
+            const old = base.get(date), rec = old ? { ...old } : { date };
+            PRICE_F.forEach(f => {
+                const v = numOf(raw[f]); if (v != null) rec[f] = v;
+                const c = numOf(raw[f + "_chg"]); if (c != null) rec[f + "_chg"] = c;
+            });
+            const ic = numOf(raw.iron_chg); if (ic != null) rec.iron_chg = ic;
+            if (raw.iron != null && String(raw.iron).trim() !== "") rec.iron = String(raw.iron);
+            if (typeof raw.notes === "string" && raw.notes.trim()) rec.notes = raw.notes;
+            const miss = PRICE_F.filter(f => rec[f] == null);
+            if (miss.length) { st.skipped.push(`${date}：缺少 ${miss.join("、")}`); return; }
+            let prev = null;
+            base.forEach(r => { if (r.date < date && (!prev || r.date > prev.date)) prev = r; });
+            PRICE_F.forEach(f => {
+                if (rec[f + "_chg"] == null) rec[f + "_chg"] = prev && prev[f] ? (rec[f] / prev[f] - 1) * 100 : 0;
+            });
+            if (rec.iron_chg == null) rec.iron_chg = 0;
+            if (rec.iron == null) rec.iron = "—";
+            if (rec.notes == null) rec.notes = "";
+            base.set(date, rec);
+            old ? st.updated++ : st.added++;
+        });
+        return st;
+    }
+    async function importFiles(files) {
+        files = files.filter(f => f && (/\.json$/i.test(f.name) || f.type === "application/json")).sort((a, b) => a.name.localeCompare(b.name));
+        if (!files.length) return alert("請選擇 .json 檔案（例如 war_room_data.json）");
+        const trial = new Map(allRecords.map(r => [r.date, r])), tot = { added: 0, updated: 0, skipped: [] };
+        for (const f of files) {
+            if (f.size > 8e6) { tot.skipped.push(`${f.name}：檔案過大`); continue; }
+            try {
+                const st = mergeImported(extractRecords(JSON.parse(await f.text())), trial);
+                tot.added += st.added; tot.updated += st.updated; tot.skipped.push(...st.skipped.map(x => `${f.name} ${x}`));
+            } catch (e) { tot.skipped.push(`${f.name}：${e.message}`); }
+        }
+        if (!tot.added && !tot.updated) return alert("沒有可匯入的資料。");
+        const names = files.map(f => f.name).join("、");
+        allRecords = [...trial.values()];
+        currentSelectedDate = allRecords.reduce((m, r) => r.date > m ? r.date : m, "");
+        try { localStorage.setItem(IMPORT_KEY, JSON.stringify({ at: new Date().toLocaleString("sv-SE"), file: names, added: tot.added, updated: tot.updated })); } catch (e) {}
+        saveAllToLocal(allRecords, async () => { renderAll(); if (accessToken) await uploadToDrive(); });
+    }
+    function updateImportStatus() {
+        const el = document.getElementById("importStatusText"); if (!el) return;
+        let last = null; try { last = JSON.parse(localStorage.getItem(IMPORT_KEY)); } catch (e) {}
+        const latest = allRecords.reduce((m, r) => r.date > m ? r.date : m, "");
+        el.innerHTML = `最新資料日期：${latest || "—"}｜` + (last ? `上次匯入：${last.at}（${last.file}，新增 ${last.added}、更新 ${last.updated}）` : "尚未匯入過檔案");
+    }
+    const HANDLE_DB = "WarRoomHandleDB";
+    function handleDb() { return new Promise((res, rej) => { const q = indexedDB.open(HANDLE_DB, 1); q.onupgradeneeded = () => q.result.createObjectStore("h"); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
+    async function handlePut(h) { const d = await handleDb(); return new Promise(res => { const tx = d.transaction("h", "readwrite"); tx.objectStore("h").put(h, "last"); tx.oncomplete = () => res(); tx.onerror = () => res(); }); }
+    async function handleGet() { try { const d = await handleDb(); return await new Promise(res => { const r = d.transaction("h").objectStore("h").get("last"); r.onsuccess = () => res(r.result || null); r.onerror = () => res(null); }); } catch (e) { return null; } }
+    async function pickAndImport() {
+        if (!window.showOpenFilePicker) { document.getElementById("importFile").click(); return; }
+        try {
+            const [h] = await window.showOpenFilePicker({ types: [{ description: "JSON", accept: { "application/json": [".json"] } }] });
+            await handlePut(h); document.getElementById("reimportBtn").style.display = "";
+            await importFiles([await h.getFile()]);
+        } catch (e) {
+            if (e.name !== "AbortError") document.getElementById("importFile").click();
+        }
+    }
+    async function reimportLast() {
+        const h = await handleGet(); if (!h) return alert("尚未選過檔案。");
+        if ((await h.queryPermission({ mode: "read" })) !== "granted" && (await h.requestPermission({ mode: "read" })) !== "granted") return;
+        await importFiles([await h.getFile()]);
+    }
+    document.addEventListener("dragover", e => e.preventDefault());
+    document.addEventListener("drop", e => { e.preventDefault(); importFiles([...e.dataTransfer.files]); });
+    if (window.showOpenFilePicker) handleGet().then(h => { if (h) document.getElementById("reimportBtn").style.display = ""; });
+
+    initDB();
+<\/script>
+</body>
+</html>
+    </script>
+
+    <!-- 原始 HTML 2：index.html (以 text/plain 隔離存放) -->
+    <script type="text/plain" id="tpl-screener">
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>選股 · 四維聯動</title>
+<style>
+:root{--bg:#eef1f4;--ink:#1b2430;--mut:#66727f;--card:#fff;--line:#d5dbe2;--red:#c8372d;--amb:#b9770e;--teal:#0f6b6b;--blue:#3b5b8c;--vio:#7a5c99;--ok:#1d7a4a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{padding:18px 16px 10px;max-width:1100px;margin:auto}h1{margin:0;font-size:22px;letter-spacing:.04em}header p{margin:2px 0 0;color:var(--mut)}
+main{max-width:1100px;margin:auto;padding:0 16px 40px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px;margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.row>label{display:flex;gap:6px;align-items:center;color:var(--mut)}
+input,select,textarea,button{font:inherit;color:inherit}
+input[type=password],input[type=text],select,textarea{border:1px solid var(--line);border-radius:4px;padding:6px 8px;background:#fff}
+textarea{width:100%;height:64px;margin-top:8px;font-size:12px}
+button{border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:4px;padding:7px 14px;cursor:pointer}
+button.ghost{background:#fff;color:var(--ink);border-color:var(--line)}button:disabled{opacity:.4;cursor:default}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:900px}
+th{font-weight:600;text-align:left;padding:8px;border-bottom:2px solid var(--ink);cursor:pointer;white-space:nowrap;user-select:none}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tabs{display:flex;gap:6px;margin:0 0 12px}.tabs button{background:#fff;color:var(--ink);border-color:var(--line)}.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+</style></head><body>
+<header><h1>選股 · 四維聯動</h1><p>資料來源 FinMind，在瀏覽器內直接計算。</p></header>
+<main>
+<nav class="tabs"><button class="on" data-t="t1">篩選</button><button data-t="t2">比對</button><button data-t="t3">使用說明</button></nav>
+<div id="t1"><div class="panel"><p class="mut">請於獨立或完整版選股分頁使用完整篩選功能。</p></div></div>
+<div id="t2" hidden><div class="panel"><p class="mut">快照比對區塊。</p></div></div>
+<div id="t3" hidden><div class="panel"><p class="mut">使用說明區塊。</p></div></div>
+</main>
+<script>
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));['t1','t2','t3'].forEach(i=>document.getElementById(i).hidden=i!==b.dataset.t)});
+<\/script></body></html>
+    </script>
+
+    <script>
+        (function () {
+            const warRoomTpl = document.getElementById('tpl-war-room').textContent.replace(/<\\\/script>/g, '<' + '/script>');
+            const screenerTpl = document.getElementById('tpl-screener').textContent.replace(/<\\\/script>/g, '<' + '/script>');
+
+            document.getElementById('frame-war-room').srcdoc = warRoomTpl;
+            document.getElementById('frame-screener').srcdoc = screenerTpl;
+
+            const tabButtons = document.querySelectorAll('.tab-btn');
+            const tabPanels = document.querySelectorAll('.tab-panel');
+
+            tabButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const targetId = btn.getAttribute('data-target');
+                    tabButtons.forEach(b => {
+                        const isActive = b === btn;
+                        b.classList.toggle('active', isActive);
+                        b.setAttribute('aria-selected', isActive ? 'true' : 'false');
+                    });
+                    tabPanels.forEach(panel => {
+                        panel.classList.toggle('active', panel.id === targetId);
+                    });
+                });
+            });
+
+            let outerTokenClient = null;
+            let lastClientId = null;
+
+            function requestGoogleToken(clientId, promptMode, silentOnError) {
+                const warRoomFrame = document.getElementById('frame-war-room');
+                if (!warRoomFrame || !warRoomFrame.contentWindow) return;
+
+                if (typeof google === 'undefined' || !google.accounts || !google.accounts.oauth2) {
+                    warRoomFrame.contentWindow.postMessage({
+                        type: 'WAR_ROOM_AUTH_ERROR',
+                        silent: !!silentOnError,
+                        message: 'Google 登入元件載入中或網路未連線，請稍後再試。'
+                    }, '*');
+                    return;
+                }
+
+                if (!outerTokenClient || lastClientId !== clientId) {
+                    lastClientId = clientId;
+                    outerTokenClient = google.accounts.oauth2.initTokenClient({
+                        client_id: clientId,
+                        scope: 'https://www.googleapis.com/auth/drive.file',
+                        callback: (resp) => {
+                            if (resp.error) {
+                                warRoomFrame.contentWindow.postMessage({
+                                    type: 'WAR_ROOM_AUTH_ERROR',
+                                    silent: !!silentOnError,
+                                    message: 'Google 授權失敗: ' + resp.error
+                                }, '*');
+                                return;
+                            }
+                            warRoomFrame.contentWindow.postMessage({
+                                type: 'WAR_ROOM_AUTH_SUCCESS',
+                                accessToken: resp.access_token
+                            }, '*');
+                        }
+                    });
+                }
+
+                outerTokenClient.requestAccessToken({ prompt: promptMode });
+            }
+
+            window.addEventListener('message', (e) => {
+                if (!e.data || !e.data.type) return;
+                if (e.data.type === 'WAR_ROOM_AUTH_REQUEST') {
+                    requestGoogleToken(e.data.clientId, e.data.hasToken ? '' : 'consent', false);
+                } else if (e.data.type === 'WAR_ROOM_AUTO_SYNC_REQUEST') {
+                    const trySilent = () => {
+                        if (typeof google !== 'undefined' && google.accounts && google.accounts.oauth2) {
+                            requestGoogleToken(e.data.clientId, 'none', true);
+                        } else {
+                            setTimeout(trySilent, 400);
+                        }
+                    };
+                    setTimeout(trySilent, 300);
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
